@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntelliBlock</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .header {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .header h1 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .status-dot.disabled {
+      background: #ef4444;
+    }
+
+    .content {
+      padding: 20px;
+    }
+
+    .toggle-section {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-label {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .toggle-switch.active {
+      background: #10b981;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+
+    .toggle-switch.active .toggle-slider {
+      transform: translateX(22px);
+    }
+
+    .stats {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stats h3 {
+      font-size: 14px;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .stat-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-value {
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(255, 255, 255, 0.9);
+      color: #667eea;
+    }
+
+    .btn:hover {
+      background: white;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .footer {
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 12px;
+      opacity: 0.7;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .config-warning {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .config-warning a {
+      color: white;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>⚡ IntelliBlock</h1>
+    <div class="status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Active</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="config-warning" class="config-warning" style="display: none;">
+      ⚠️ API key not configured. <a href="#" id="open-settings-link">Set up now</a>
+    </div>
+
+    <div class="toggle-section">
+      <div class="toggle-row">
+        <span class="toggle-label">Extension</span>
+        <div class="toggle-switch active" id="toggle-extension">
+          <div class="toggle-slider"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <h3>📊 Today's Statistics</h3>
+      <div class="stat-row">
+        <span>Blocked</span>
+        <span class="stat-value" id="stat-blocked-today">0</span>
+      </div>
+      <div class="stat-row">
+        <span>Total Blocked</span>
+        <span class="stat-value" id="stat-total-blocked">0</span>
+      </div>
+      <div class="stat-row">
+        <span>Total Allowed</span>
+        <span class="stat-value" id="stat-total-allowed">0</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="open-settings">⚙️ Settings</button>
+      <button class="btn btn-secondary" id="clear-cache">🗑️ Clear Cache</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    v1.0.0 • AI-Powered Productivity
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
